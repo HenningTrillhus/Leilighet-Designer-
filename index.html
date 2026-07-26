@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leilighet Designer</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <div id="hud">
+    <div class="panelHeader">
+      <h1>Leilighet Designer</h1>
+      <div class="panelHeaderActions">
+        <button class="fileBtn" id="fileBtn" title="Filmeny">Fil</button>
+        <button class="collapseBtn" id="undoBtn" title="Angre">↶</button>
+        <button class="collapseBtn" id="redoBtn" title="Gjør om">↷</button>
+        <button class="collapseBtn" id="hudCollapseBtn" title="Skjul/vis panel">–</button>
+      </div>
+    </div>
+    <div id="hudBody">
+      <div class="row"><span>Zoom:</span> <b id="zoomVal">–</b></div>
+      <div class="row"><span>Kamera:</span> <b id="camVal">–</b></div>
+      <hr>
+      <div class="help">
+        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>◄▲▼►</kbd> — flytt kamera</div>
+        <div><kbd>Q</kbd> zoom ut &nbsp; <kbd>E</kbd> zoom inn</div>
+        <div>Klikk i rutenettet — legg til vegg, gjenstand, radiator, sirkel eller strømuttak</div>
+        <div>Klikk på et element — rediger det</div>
+      </div>
+      <hr>
+      <label class="check"><input type="checkbox" id="snapToggle" checked> Fest til rutenett (0.1 m)</label>
+      <div class="row" style="margin-top:8px;">
+        <button id="clearBtn">Tøm alt</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="itemList">
+    <div class="panelHeader">
+      <div class="panelHeaderLeft">
+        <button class="themeBtn" id="themeToggleBtn" title="Bytt light/dark mode">Mørk</button>
+        <h1>Elementer</h1>
+      </div>
+      <button class="collapseBtn" id="itemListCollapseBtn" title="Skjul/vis panel">–</button>
+    </div>
+    <div id="itemListBody">
+      <h2>Vegger <span id="wallCount">(0)</span></h2>
+      <div id="wallItems"></div>
+      <h2>Dører <span id="doorCount">(0)</span></h2>
+      <div id="doorItems"></div>
+      <h2>Gjenstander <span id="objectCount">(0)</span></h2>
+      <div id="objectItems"></div>
+      <h2>Radiatorer <span id="radiatorCount">(0)</span></h2>
+      <div id="radiatorItems"></div>
+      <h2>Sirkler <span id="circleCount">(0)</span></h2>
+      <div id="circleItems"></div>
+      <h2>Strømuttak <span id="outletCount">(0)</span></h2>
+      <div id="outletItems"></div>
+    </div>
+  </div>
+
+  <div id="mouseCoord">X: 0.00 m &nbsp;&nbsp; Y: 0.00 m</div>
+  <div id="saveStatus" class="saveStatus hidden"></div>
+
+  <!-- Popup: choose what to add -->
+  <div id="typeChooser" class="popup hidden">
+    <div class="formInner">
+      <h3>Legg til</h3>
+      <div class="chooserGrid">
+        <button id="chooseWallBtn">Vegg</button>
+        <button id="chooseDoorBtn">Dør</button>
+        <button id="chooseObjectBtn">Gjenstand</button>
+        <button id="chooseRadiatorBtn">Radiator</button>
+        <button id="chooseCircleBtn">Sirkel</button>
+        <button id="chooseOutletBtn">Strømuttak</button>
+      </div>
+      <div class="formButtons" style="margin-top:8px;">
+        <button id="cancelChooserBtn">Avbryt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup for file actions -->
+  <div id="fileMenu" class="popup hidden">
+    <div class="formInner fileMenuInner">
+      <h3>Fil</h3>
+      <div class="formButtons fileMenuButtons">
+        <button id="newFileBtn">Ny fil</button>
+        <button id="saveFileBtn">Lagre</button>
+        <button id="saveAsBtn">Lagre som</button>
+      </div>
+      <div class="fileMenuSection">
+        <div class="fileMenuTitle">Lagrede filer</div>
+        <div id="saveList" class="saveList"></div>
+      </div>
+      <div class="formButtons" style="margin-top:8px;">
+        <button id="closeFileMenuBtn">Lukk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup for new / edit wall -->
+  <div id="wallForm" class="popup hidden">
+    <div class="formInner editForm">
+      <button id="moveWallBtn" class="moveBtn hidden" type="button">Flytt</button>
+      <h3 id="wallFormTitle">Ny vegg</h3>
+      <div class="field posField">
+        <div>
+          <label>X (m)</label>
+          <input type="number" id="wallX" value="0" step="0.1">
+        </div>
+        <div>
+          <label>Y (m)</label>
+          <input type="number" id="wallY" value="0" step="0.1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Retning (grader)</label>
+        <input type="number" id="dirInput" value="0" step="1">
+        <div class="dirHint">0° = høyre (øst) &nbsp; 90° = opp (nord) &nbsp; 180° = venstre (vest) &nbsp; 270° = ned (sør)</div>
+        <div class="dirButtons">
+          <button type="button" data-dir="0">Høyre →</button>
+          <button type="button" data-dir="90">Opp ↑</button>
+          <button type="button" data-dir="180">Venstre ←</button>
+          <button type="button" data-dir="270">Ned ↓</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Lengde (meter)</label>
+        <input type="number" id="lenInput" value="1" step="0.1" min="0.1">
+      </div>
+      <div class="formButtons">
+        <button id="addWallBtn">Legg til vegg</button>
+        <button id="cancelWallBtn">Avbryt</button>
+      </div>
+      <button id="deleteWallBtn" class="deleteBtn hidden">Slett vegg</button>
+    </div>
+  </div>
+
+  <!-- Popup for new / edit object (furniture) -->
+  <div id="objectForm" class="popup hidden">
+    <div class="formInner editForm">
+      <button id="moveObjectBtn" class="moveBtn hidden" type="button">Flytt</button>
+      <h3 id="objectFormTitle">Ny gjenstand</h3>
+      <div class="field posField">
+        <div>
+          <label>X (m)</label>
+          <input type="number" id="objX" value="0" step="0.1">
+        </div>
+        <div>
+          <label>Y (m)</label>
+          <input type="number" id="objY" value="0" step="0.1">
+        </div>
+      </div>
+      <div class="dirHint">X/Y er nedre venstre hjørne på gjenstanden.</div>
+      <div class="field posField">
+        <div>
+          <label>Bredde (m)</label>
+          <input type="number" id="objWidth" value="1" step="0.1" min="0.1">
+        </div>
+        <div>
+          <label>Høyde (m)</label>
+          <input type="number" id="objHeight" value="1" step="0.1" min="0.1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Navn</label>
+        <input type="text" id="objName" value="Sofa" maxlength="24">
+      </div>
+      <div class="field">
+        <label>Farge</label>
+        <div id="objColor" class="colorPalette" role="radiogroup" aria-label="Fargevalg for gjenstand"></div>
+      </div>
+      <div class="formButtons">
+        <button id="addObjectBtn">Legg til gjenstand</button>
+        <button id="cancelObjectBtn">Avbryt</button>
+      </div>
+      <button id="deleteObjectBtn" class="deleteBtn hidden">Slett gjenstand</button>
+    </div>
+  </div>
+
+  <!-- Popup for new / edit circle -->
+  <div id="circleForm" class="popup hidden">
+    <div class="formInner editForm">
+      <button id="moveCircleBtn" class="moveBtn hidden" type="button">Flytt</button>
+      <h3 id="circleFormTitle">Ny sirkel</h3>
+      <div class="field posField">
+        <div>
+          <label>X (m)</label>
+          <input type="number" id="circleX" value="0" step="0.1">
+        </div>
+        <div>
+          <label>Y (m)</label>
+          <input type="number" id="circleY" value="0" step="0.1">
+        </div>
+      </div>
+      <div class="field">
+        <label>Diameter (m)</label>
+        <input type="number" id="circleDiameter" value="1" step="0.1" min="0.1">
+      </div>
+      <div class="field">
+        <label>Navn</label>
+        <input type="text" id="circleName" value="Sirkel" maxlength="24">
+      </div>
+      <div class="field">
+        <label>Farge</label>
+        <div id="circleColor" class="colorPalette" role="radiogroup" aria-label="Fargevalg for sirkel"></div>
+      </div>
+      <div class="formButtons">
+        <button id="addCircleBtn">Legg til sirkel</button>
+        <button id="cancelCircleBtn">Avbryt</button>
+      </div>
+      <button id="deleteCircleBtn" class="deleteBtn hidden">Slett sirkel</button>
+    </div>
+  </div>
+
+  <!-- Popup for new / edit power outlet (fixed size, position only) -->
+  <div id="outletForm" class="popup hidden">
+    <div class="formInner editForm">
+      <button id="moveOutletBtn" class="moveBtn hidden" type="button">Flytt</button>
+      <h3 id="outletFormTitle">Nytt strømuttak</h3>
+      <div class="field posField">
+        <div>
+          <label>X (m)</label>
+          <input type="number" id="outletX" value="0" step="0.1">
+        </div>
+        <div>
+          <label>Y (m)</label>
+          <input type="number" id="outletY" value="0" step="0.1">
+        </div>
+      </div>
+      <div class="dirHint">Fast størrelse: 0.04 x 0.07 m</div>
+      <div class="formButtons" style="margin-top:12px;">
+        <button id="addOutletBtn">Legg til strømuttak</button>
+        <button id="cancelOutletBtn">Avbryt</button>
+      </div>
+      <button id="deleteOutletBtn" class="deleteBtn hidden">Slett strømuttak</button>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
