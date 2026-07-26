@@ -590,3 +590,6 @@ body[data-theme="light"] .colorSwatch::after {
   display: none;
 }
 
+#createdBy{
+  font-size: 10px;
+}
