@@ -12,6 +12,7 @@
   const ZOOM_MAX = 300;
   const PAN_SPEED = 4;      // meters/sec at zoom = pxPerMeter (scaled by zoom below)
   const ZOOM_SPEED = 1.6;   // multiplier per second
+  const CARDINAL_SNAP_DEG = 6;
   const PROJECT_SCHEMA_VERSION = 2;
   const THEME_STORAGE_KEY = 'leilighetDesigner.themeMode';
 
@@ -53,6 +54,7 @@
   let movingItemState = null; // { id, type, halfDx, halfDy, previewX, previewY }
   let wallDraftState = null; // { type, x1, y1, x2, y2 }
   let hoveredObjectId = null;
+  let hoveredRoomAreaM2 = null;
   let undoStack = [];
   let redoStack = [];
   let themeMode = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
@@ -182,6 +184,7 @@
   window.addEventListener('keydown', (e) => {
     // ignore key handling while typing in a form field
     if (isTypingInForm(e.target)) return;
+    if (e.key === 'PageUp' || e.key === 'PageDown') e.preventDefault();
     keys.add(e.key.toLowerCase());
   });
   window.addEventListener('keyup', (e) => {
@@ -208,6 +211,8 @@
 
     if (keys.has('q')) camera.pxPerMeter /= Math.pow(ZOOM_SPEED, dt);
     if (keys.has('e')) camera.pxPerMeter *= Math.pow(ZOOM_SPEED, dt);
+    if (keys.has('pageup')) camera.pxPerMeter *= Math.pow(ZOOM_SPEED, dt);
+    if (keys.has('pagedown')) camera.pxPerMeter /= Math.pow(ZOOM_SPEED, dt);
     camera.pxPerMeter = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, camera.pxPerMeter));
 
     draw();
@@ -695,6 +700,186 @@
     return null;
   }
 
+  function normalizeAngleDeg(angle) {
+    return ((angle % 360) + 360) % 360;
+  }
+
+  function nearestCardinalAngleDeg(angleDeg) {
+    const normalized = normalizeAngleDeg(angleDeg);
+    const cardinals = [0, 90, 180, 270];
+    let best = cardinals[0];
+    let bestDist = 360;
+    cardinals.forEach((cardinal) => {
+      const diff = Math.abs(normalized - cardinal);
+      const wrapped = Math.min(diff, 360 - diff);
+      if (wrapped < bestDist) {
+        bestDist = wrapped;
+        best = cardinal;
+      }
+    });
+    return { angle: best, distance: bestDist };
+  }
+
+  function snapLineToCardinal(x1, y1, x2, y2) {
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const length = Math.hypot(dx, dy);
+    if (length < 1e-6) return { x: x2, y: y2 };
+
+    const angleDeg = normalizeAngleDeg((Math.atan2(dy, dx) * 180) / Math.PI);
+    const closest = nearestCardinalAngleDeg(angleDeg);
+    if (closest.distance > CARDINAL_SNAP_DEG) return { x: x2, y: y2 };
+
+    if (closest.angle === 0) return { x: x1 + length, y: y1 };
+    if (closest.angle === 90) return { x: x1, y: y1 + length };
+    if (closest.angle === 180) return { x: x1 - length, y: y1 };
+    return { x: x1, y: y1 - length };
+  }
+
+  function signedPolygonArea(points) {
+    let sum = 0;
+    for (let i = 0; i < points.length; i++) {
+      const next = (i + 1) % points.length;
+      sum += points[i].x * points[next].y - points[next].x * points[i].y;
+    }
+    return sum / 2;
+  }
+
+  function pointInPolygon(point, polygon) {
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+      const xi = polygon[i].x;
+      const yi = polygon[i].y;
+      const xj = polygon[j].x;
+      const yj = polygon[j].y;
+      const intersects = ((yi > point.y) !== (yj > point.y))
+        && (point.x < ((xj - xi) * (point.y - yi)) / ((yj - yi) || 1e-12) + xi);
+      if (intersects) inside = !inside;
+    }
+    return inside;
+  }
+
+  function buildClosedRoomPolygons() {
+    const linearWalls = items.filter((item) => item.type === 'wall');
+    if (!linearWalls.length) return [];
+
+    const nodeByKey = new Map();
+    const nodes = [];
+    const undirectedEdges = [];
+    const edgeKeys = new Set();
+
+    function getNodeIndex(x, y) {
+      const key = `${Math.round(x * 1000)},${Math.round(y * 1000)}`;
+      if (nodeByKey.has(key)) return nodeByKey.get(key);
+      const index = nodes.length;
+      nodes.push({ x, y, neighbors: new Set() });
+      nodeByKey.set(key, index);
+      return index;
+    }
+
+    linearWalls.forEach((wall) => {
+      const a = getNodeIndex(wall.x1, wall.y1);
+      const b = getNodeIndex(wall.x2, wall.y2);
+      if (a === b) return;
+      const edgeKey = a < b ? `${a}:${b}` : `${b}:${a}`;
+      if (edgeKeys.has(edgeKey)) return;
+      edgeKeys.add(edgeKey);
+      nodes[a].neighbors.add(b);
+      nodes[b].neighbors.add(a);
+      undirectedEdges.push([a, b]);
+    });
+
+    if (!undirectedEdges.length) return [];
+
+    const directedVisited = new Set();
+    const polygons = [];
+    const twoPi = Math.PI * 2;
+
+    function walkFace(startU, startV) {
+      const path = [startU];
+      let u = startU;
+      let v = startV;
+      let guard = 0;
+      const maxSteps = undirectedEdges.length * 4 + 20;
+
+      while (guard < maxSteps) {
+        guard++;
+        path.push(v);
+        directedVisited.add(`${u}:${v}`);
+
+        const neighbors = [...nodes[v].neighbors].filter((n) => n !== u);
+        if (!neighbors.length) return null;
+
+        const baseAngle = Math.atan2(nodes[u].y - nodes[v].y, nodes[u].x - nodes[v].x);
+        let nextNode = null;
+        let bestDelta = Infinity;
+
+        neighbors.forEach((candidate) => {
+          const angle = Math.atan2(nodes[candidate].y - nodes[v].y, nodes[candidate].x - nodes[v].x);
+          let delta = angle - baseAngle;
+          delta = ((delta % twoPi) + twoPi) % twoPi;
+          if (delta < bestDelta) {
+            bestDelta = delta;
+            nextNode = candidate;
+          }
+        });
+
+        if (nextNode == null) return null;
+        u = v;
+        v = nextNode;
+        if (u === startU && v === startV) break;
+      }
+
+      if (guard >= maxSteps) return null;
+      if (path[path.length - 1] === path[0]) path.pop();
+      if (path.length < 3) return null;
+
+      const polygon = path.map((nodeIndex) => ({ x: nodes[nodeIndex].x, y: nodes[nodeIndex].y }));
+      const area = signedPolygonArea(polygon);
+      if (area <= 1e-6) return null;
+
+      return {
+        points: polygon,
+        area,
+      };
+    }
+
+    undirectedEdges.forEach(([a, b]) => {
+      const forwardKey = `${a}:${b}`;
+      if (!directedVisited.has(forwardKey)) {
+        const face = walkFace(a, b);
+        if (face) polygons.push(face);
+      }
+      const backwardKey = `${b}:${a}`;
+      if (!directedVisited.has(backwardKey)) {
+        const face = walkFace(b, a);
+        if (face) polygons.push(face);
+      }
+    });
+
+    return polygons;
+  }
+
+  function getRoomAreaAtPoint(point) {
+    const rooms = buildClosedRoomPolygons();
+    for (let i = 0; i < rooms.length; i++) {
+      if (pointInPolygon(point, rooms[i].points)) {
+        return rooms[i].area;
+      }
+    }
+    return null;
+  }
+
+  function updateRoomAreaBadge() {
+    if (!roomAreaBadge) return;
+    if (!Number.isFinite(hoveredRoomAreaM2) || hoveredRoomAreaM2 <= 0) {
+      roomAreaBadge.classList.add('hidden');
+      return;
+    }
+    roomAreaBadge.textContent = `Rom: ${hoveredRoomAreaM2.toFixed(2)} m2`;
+    roomAreaBadge.classList.remove('hidden');
+  }
+
   function drawPendingMarker() {
     const [sx, sy] = worldToScreen(pendingPoint.x, pendingPoint.y);
     ctx.strokeStyle = '#4fd0e0';
@@ -716,6 +901,7 @@
 
   // ---- Live mouse coordinate readout (bottom-left) ----
   const mouseCoord = document.getElementById('mouseCoord');
+  const roomAreaBadge = document.getElementById('roomAreaBadge');
   const saveStatus = document.getElementById('saveStatus');
   const fileBtn = document.getElementById('fileBtn');
   const fileMenu = document.getElementById('fileMenu');
@@ -942,10 +1128,15 @@
     const [wx, wy] = screenToWorld(sx, sy);
     lastMouseWorld = { x: snap(wx), y: snap(wy) };
     mouseCoord.textContent = `X: ${wx.toFixed(2)} m    Y: ${wy.toFixed(2)} m`;
+    hoveredRoomAreaM2 = getRoomAreaAtPoint({ x: wx, y: wy });
+    updateRoomAreaBadge();
 
     if (wallDraftState) {
       const endpointHit = hitTestWallEndpoint(sx, sy);
-      const snapped = endpointHit || { x: snap(wx), y: snap(wy) };
+      let snapped = endpointHit || { x: snap(wx), y: snap(wy) };
+      if (!endpointHit) {
+        snapped = snapLineToCardinal(wallDraftState.x1, wallDraftState.y1, snapped.x, snapped.y);
+      }
       wallDraftState.x2 = snapped.x;
       wallDraftState.y2 = snapped.y;
       canvas.style.cursor = 'crosshair';
@@ -966,6 +1157,8 @@
 
   canvas.addEventListener('mouseleave', () => {
     hoveredObjectId = null;
+    hoveredRoomAreaM2 = null;
+    updateRoomAreaBadge();
     if (!movingItemState && !wallDraftState) canvas.style.cursor = 'crosshair';
   });
 
@@ -1152,6 +1345,8 @@
     editingItemId = null;
     movingItemState = null;
     wallDraftState = null;
+    hoveredRoomAreaM2 = null;
+    updateRoomAreaBadge();
   }
 
   function startWallDraft(point, type = 'wall') {
@@ -1295,7 +1490,11 @@
 
     if (wallDraftState) {
       const [wx, wy] = screenToWorld(sx, sy);
-      const snapped = hitTestWallEndpoint(sx, sy) || { x: snap(wx), y: snap(wy) };
+      const endpointHit = hitTestWallEndpoint(sx, sy);
+      let snapped = endpointHit || { x: snap(wx), y: snap(wy) };
+      if (!endpointHit) {
+        snapped = snapLineToCardinal(wallDraftState.x1, wallDraftState.y1, snapped.x, snapped.y);
+      }
       wallDraftState.x2 = snapped.x;
       wallDraftState.y2 = snapped.y;
       commitWallDraft();
@@ -1449,9 +1648,16 @@
   document.getElementById('addWallBtn').addEventListener('click', () => {
     const x1 = parseFloat(document.getElementById('wallX').value);
     const y1 = parseFloat(document.getElementById('wallY').value);
-    const angleDeg = parseFloat(document.getElementById('dirInput').value) || 0;
+    let angleDeg = parseFloat(document.getElementById('dirInput').value) || 0;
     const length = parseFloat(document.getElementById('lenInput').value);
     if (Number.isNaN(x1) || Number.isNaN(y1) || !length || length <= 0) return;
+
+    const closest = nearestCardinalAngleDeg(angleDeg);
+    if (closest.distance <= CARDINAL_SNAP_DEG) {
+      angleDeg = closest.angle;
+      document.getElementById('dirInput').value = closest.angle;
+    }
+
     recordHistorySnapshot();
     const angleRad = (angleDeg * Math.PI) / 180;
     const x2 = x1 + length * Math.cos(angleRad);
