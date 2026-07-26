@@ -11,7 +11,7 @@
 
   <div id="hud">
     <div class="panelHeader">
-      <h1>Leilighet Designer</h1>
+      <h1 id="hudTitle">Leilighet Designer</h1>
       <div class="panelHeaderActions">
         <button class="fileBtn" id="fileBtn" title="Filmeny">Fil</button>
         <button class="collapseBtn" id="undoBtn" title="Angre">↶</button>
@@ -20,17 +20,17 @@
       </div>
     </div>
     <div id="hudBody">
-      <div class="row"><span>Zoom:</span> <b id="zoomVal">–</b></div>
-      <div class="row"><span>Kamera:</span> <b id="camVal">–</b></div>
+      <div class="row"><span id="zoomLabel">Zoom:</span> <b id="zoomVal">–</b></div>
+      <div class="row"><span id="cameraLabel">Kamera:</span> <b id="camVal">–</b></div>
       <hr>
       <div class="help">
-        <div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>◄▲▼►</kbd> — flytt kamera</div>
-        <div><kbd>Q</kbd>/<kbd>PageDown</kbd> zoom ut &nbsp; <kbd>E</kbd>/<kbd>PageUp</kbd> zoom inn</div>
-        <div>Klikk i rutenettet — legg til vegg, gjenstand, radiator, sirkel eller strømuttak</div>
-        <div>Klikk på et element — rediger det</div>
+        <div id="helpMoveLine"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>◄▲▼►</kbd> — flytt kamera</div>
+        <div id="helpZoomLine"><kbd>Q</kbd>/<kbd>PageDown</kbd> zoom ut &nbsp; <kbd>E</kbd>/<kbd>PageUp</kbd> zoom inn</div>
+        <div id="helpAddLine">Klikk i rutenettet — legg til vegg, gjenstand, radiator, sirkel eller strømuttak</div>
+        <div id="helpEditLine">Klikk på et element — rediger det</div>
       </div>
       <hr>
-      <label class="check"><input type="checkbox" id="snapToggle" checked> Fest til rutenett (0.1 m)</label>
+      <label class="check"><input type="checkbox" id="snapToggle" checked> <span id="snapLabelText">Fest til rutenett (0.1 m)</span></label>
       <div class="row" style="margin-top:8px;">
         <button id="clearBtn">Tøm alt</button>
       </div>
@@ -40,35 +40,56 @@
   <div id="itemList">
     <div class="panelHeader">
       <div class="panelHeaderLeft">
-        <button class="themeBtn" id="themeToggleBtn" title="Bytt light/dark mode">Mørk</button>
-        <h1>Elementer</h1>
+        <h1 id="itemListTitle">Elementer</h1>
       </div>
       <button class="collapseBtn" id="itemListCollapseBtn" title="Skjul/vis panel">–</button>
     </div>
     <div id="itemListBody">
-      <h2>Vegger <span id="wallCount">(0)</span></h2>
+      <h2><span id="wallHeading">Vegger</span> <span id="wallCount">(0)</span></h2>
       <div id="wallItems"></div>
-      <h2>Dører <span id="doorCount">(0)</span></h2>
+      <h2><span id="doorHeading">Dører</span> <span id="doorCount">(0)</span></h2>
       <div id="doorItems"></div>
-      <h2>Gjenstander <span id="objectCount">(0)</span></h2>
+      <h2><span id="objectHeading">Gjenstander</span> <span id="objectCount">(0)</span></h2>
       <div id="objectItems"></div>
-      <h2>Radiatorer <span id="radiatorCount">(0)</span></h2>
+      <h2><span id="radiatorHeading">Radiatorer</span> <span id="radiatorCount">(0)</span></h2>
       <div id="radiatorItems"></div>
-      <h2>Sirkler <span id="circleCount">(0)</span></h2>
+      <h2><span id="circleHeading">Sirkler</span> <span id="circleCount">(0)</span></h2>
       <div id="circleItems"></div>
-      <h2>Strømuttak <span id="outletCount">(0)</span></h2>
+      <h2><span id="outletHeading">Strømuttak</span> <span id="outletCount">(0)</span></h2>
       <div id="outletItems"></div>
     </div>
   </div>
+
+  <button id="settingsBtn" class="settingsBtn" title="Innstillinger" aria-label="Innstillinger">⚙</button>
 
   <div id="mouseCoord">X: 0.00 m &nbsp;&nbsp; Y: 0.00 m</div>
   <div id="roomAreaBadge" class="roomAreaBadge hidden">Rom: 0.00 m²</div>
   <div id="saveStatus" class="saveStatus hidden"></div>
 
+  <div id="settingsMenu" class="popup hidden settingsMenu">
+    <div class="formInner">
+      <h3 id="settingsTitle">Innstillinger</h3>
+      <div class="field">
+        <label id="settingsThemeLabel">Fargetema</label>
+        <button class="themeBtn" id="themeToggleBtn" title="Bytt light/dark mode">Mørk</button>
+      </div>
+      <div class="field">
+        <label id="settingsLanguageLabel" for="languageSelect">Språk</label>
+        <select id="languageSelect">
+          <option value="no">Norsk</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+      <div class="formButtons">
+        <button id="closeSettingsBtn">Lukk</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Popup: choose what to add -->
   <div id="typeChooser" class="popup hidden">
     <div class="formInner">
-      <h3>Legg til</h3>
+      <h3 id="chooserTitle">Legg til</h3>
       <div class="chooserGrid">
         <button id="chooseWallBtn">Vegg</button>
         <button id="chooseDoorBtn">Dør</button>
@@ -86,18 +107,51 @@
   <!-- Popup for file actions -->
   <div id="fileMenu" class="popup hidden">
     <div class="formInner fileMenuInner">
-      <h3>Fil</h3>
+      <h3 id="fileMenuTitle">Fil</h3>
       <div class="formButtons fileMenuButtons">
         <button id="newFileBtn">Ny fil</button>
         <button id="saveFileBtn">Lagre</button>
         <button id="saveAsBtn">Lagre som</button>
+        <button id="exportCodeBtn">Eksporter kode</button>
+        <button id="importCodeBtn">Importer kode</button>
       </div>
       <div class="fileMenuSection">
-        <div class="fileMenuTitle">Lagrede filer</div>
+        <div class="fileMenuTitle" id="savedFilesTitle">Lagrede filer</div>
         <div id="saveList" class="saveList"></div>
       </div>
       <div class="formButtons" style="margin-top:8px;">
         <button id="closeFileMenuBtn">Lukk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup for exporting the current design as a shareable code -->
+  <div id="exportCodeForm" class="popup wide hidden">
+    <div class="formInner">
+      <h3 id="exportTitle">Eksporter design</h3>
+      <div class="field">
+        <label id="exportCodeLabel">Kode (kopier og del med noen)</label>
+        <textarea id="exportCodeOutput" class="codeArea" rows="6" readonly></textarea>
+      </div>
+      <div class="formButtons">
+        <button id="copyExportCodeBtn">Kopier kode</button>
+        <button id="closeExportCodeBtn">Lukk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup for importing a design from a shareable code -->
+  <div id="importCodeForm" class="popup wide hidden">
+    <div class="formInner">
+      <h3 id="importTitle">Importer design</h3>
+      <div class="field">
+        <label id="importCodeLabel">Lim inn kode</label>
+        <textarea id="importCodeInput" class="codeArea" rows="6" placeholder="Lim inn koden her..."></textarea>
+        <div id="importCodeError" class="importError"></div>
+      </div>
+      <div class="formButtons">
+        <button id="generateImportBtn">Generer</button>
+        <button id="cancelImportCodeBtn">Avbryt</button>
       </div>
     </div>
   </div>
@@ -109,27 +163,27 @@
       <h3 id="wallFormTitle">Ny vegg</h3>
       <div class="field posField">
         <div>
-          <label>X (m)</label>
+          <label id="wallLabelX">X (m)</label>
           <input type="number" id="wallX" value="0" step="0.1">
         </div>
         <div>
-          <label>Y (m)</label>
+          <label id="wallLabelY">Y (m)</label>
           <input type="number" id="wallY" value="0" step="0.1">
         </div>
       </div>
       <div class="field">
-        <label>Retning (grader)</label>
+        <label id="wallDirLabel">Retning (grader)</label>
         <input type="number" id="dirInput" value="0" step="1">
-        <div class="dirHint">0° = høyre (øst) &nbsp; 90° = opp (nord) &nbsp; 180° = venstre (vest) &nbsp; 270° = ned (sør)</div>
+        <div class="dirHint" id="wallDirHint">0° = høyre (øst) &nbsp; 90° = opp (nord) &nbsp; 180° = venstre (vest) &nbsp; 270° = ned (sør)</div>
         <div class="dirButtons">
-          <button type="button" data-dir="0">Høyre →</button>
-          <button type="button" data-dir="90">Opp ↑</button>
-          <button type="button" data-dir="180">Venstre ←</button>
-          <button type="button" data-dir="270">Ned ↓</button>
+          <button type="button" data-dir="0" id="dirBtnRight">Høyre →</button>
+          <button type="button" data-dir="90" id="dirBtnUp">Opp ↑</button>
+          <button type="button" data-dir="180" id="dirBtnLeft">Venstre ←</button>
+          <button type="button" data-dir="270" id="dirBtnDown">Ned ↓</button>
         </div>
       </div>
       <div class="field">
-        <label>Lengde (meter)</label>
+        <label id="wallLenLabel">Lengde (meter)</label>
         <input type="number" id="lenInput" value="1" step="0.1" min="0.1">
       </div>
       <div class="formButtons">
@@ -147,31 +201,31 @@
       <h3 id="objectFormTitle">Ny gjenstand</h3>
       <div class="field posField">
         <div>
-          <label>X (m)</label>
+          <label id="objLabelX">X (m)</label>
           <input type="number" id="objX" value="0" step="0.1">
         </div>
         <div>
-          <label>Y (m)</label>
+          <label id="objLabelY">Y (m)</label>
           <input type="number" id="objY" value="0" step="0.1">
         </div>
       </div>
-      <div class="dirHint">X/Y er nedre venstre hjørne på gjenstanden.</div>
+      <div class="dirHint" id="objHint">X/Y er nedre venstre hjørne på gjenstanden.</div>
       <div class="field posField">
         <div>
-          <label>Bredde (m)</label>
+          <label id="objWidthLabel">Bredde (m)</label>
           <input type="number" id="objWidth" value="1" step="0.1" min="0.1">
         </div>
         <div>
-          <label>Høyde (m)</label>
+          <label id="objHeightLabel">Høyde (m)</label>
           <input type="number" id="objHeight" value="1" step="0.1" min="0.1">
         </div>
       </div>
       <div class="field">
-        <label>Navn</label>
+        <label id="objNameLabel">Navn</label>
         <input type="text" id="objName" value="Sofa" maxlength="24">
       </div>
       <div class="field">
-        <label>Farge</label>
+        <label id="objColorLabel">Farge</label>
         <div id="objColor" class="colorPalette" role="radiogroup" aria-label="Fargevalg for gjenstand"></div>
       </div>
       <div class="formButtons">
@@ -189,24 +243,24 @@
       <h3 id="circleFormTitle">Ny sirkel</h3>
       <div class="field posField">
         <div>
-          <label>X (m)</label>
+          <label id="circleLabelX">X (m)</label>
           <input type="number" id="circleX" value="0" step="0.1">
         </div>
         <div>
-          <label>Y (m)</label>
+          <label id="circleLabelY">Y (m)</label>
           <input type="number" id="circleY" value="0" step="0.1">
         </div>
       </div>
       <div class="field">
-        <label>Diameter (m)</label>
+        <label id="circleDiameterLabel">Diameter (m)</label>
         <input type="number" id="circleDiameter" value="1" step="0.1" min="0.1">
       </div>
       <div class="field">
-        <label>Navn</label>
+        <label id="circleNameLabel">Navn</label>
         <input type="text" id="circleName" value="Sirkel" maxlength="24">
       </div>
       <div class="field">
-        <label>Farge</label>
+        <label id="circleColorLabel">Farge</label>
         <div id="circleColor" class="colorPalette" role="radiogroup" aria-label="Fargevalg for sirkel"></div>
       </div>
       <div class="formButtons">
@@ -224,15 +278,15 @@
       <h3 id="outletFormTitle">Nytt strømuttak</h3>
       <div class="field posField">
         <div>
-          <label>X (m)</label>
+          <label id="outletLabelX">X (m)</label>
           <input type="number" id="outletX" value="0" step="0.1">
         </div>
         <div>
-          <label>Y (m)</label>
+          <label id="outletLabelY">Y (m)</label>
           <input type="number" id="outletY" value="0" step="0.1">
         </div>
       </div>
-      <div class="dirHint">Fast størrelse: 0.04 x 0.07 m</div>
+      <div class="dirHint" id="outletFixedHint">Fast størrelse: 0.04 x 0.07 m</div>
       <div class="formButtons" style="margin-top:12px;">
         <button id="addOutletBtn">Legg til strømuttak</button>
         <button id="cancelOutletBtn">Avbryt</button>

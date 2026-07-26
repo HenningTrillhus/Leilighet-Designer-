@@ -15,6 +15,7 @@
   const CARDINAL_SNAP_DEG = 6;
   const PROJECT_SCHEMA_VERSION = 2;
   const THEME_STORAGE_KEY = 'leilighetDesigner.themeMode';
+  const LANGUAGE_STORAGE_KEY = 'leilighetDesigner.language';
 
   // ---- Items storage ----
   // wall:     { id, type:'wall', x1, y1, x2, y2 }
@@ -58,6 +59,260 @@
   let undoStack = [];
   let redoStack = [];
   let themeMode = localStorage.getItem(THEME_STORAGE_KEY) || 'dark';
+  let currentLanguage = localStorage.getItem(LANGUAGE_STORAGE_KEY) || document.documentElement.lang || 'no';
+  if (currentLanguage !== 'no' && currentLanguage !== 'en') currentLanguage = 'no';
+
+  const I18N = {
+    no: {
+      appTitle: 'Leilighet Designer',
+      file: 'Fil',
+      fileMenuTitle: 'Fil',
+      fileMenuButtonTitle: 'Filmeny',
+      newFile: 'Ny fil',
+      save: 'Lagre',
+      saveAs: 'Lagre som',
+      exportCode: 'Eksporter kode',
+      importCode: 'Importer kode',
+      savedFiles: 'Lagrede filer',
+      close: 'Lukk',
+      zoomLabel: 'Zoom:',
+      cameraLabel: 'Kamera:',
+      helpMove: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>◄▲▼►</kbd> — flytt kamera',
+      helpZoom: '<kbd>Q</kbd>/<kbd>PageDown</kbd> zoom ut &nbsp; <kbd>E</kbd>/<kbd>PageUp</kbd> zoom inn',
+      helpAdd: 'Klikk i rutenettet — legg til vegg, gjenstand, radiator, sirkel eller strømuttak',
+      helpEdit: 'Klikk på et element — rediger det',
+      snapToGrid: 'Fest til rutenett (0.1 m)',
+      clearAll: 'Tom alt',
+      itemListTitle: 'Elementer',
+      walls: 'Vegger',
+      doors: 'Dorer',
+      objects: 'Gjenstander',
+      radiators: 'Radiatorer',
+      circles: 'Sirkler',
+      outlets: 'Stromuttak',
+      settings: 'Innstillinger',
+      settingsTitle: 'Innstillinger',
+      settingsThemeLabel: 'Fargetema',
+      settingsLanguageLabel: 'Sprak',
+      languageNo: 'Norsk',
+      languageEn: 'English',
+      chooserTitle: 'Legg til',
+      chooseWall: 'Vegg',
+      chooseDoor: 'Dor',
+      chooseObject: 'Gjenstand',
+      chooseRadiator: 'Radiator',
+      chooseCircle: 'Sirkel',
+      chooseOutlet: 'Stromuttak',
+      undoTitle: 'Angre',
+      redoTitle: 'Gjor om',
+      togglePanelTitle: 'Skjul/vis panel',
+      wallDirLabel: 'Retning (grader)',
+      wallDirHint: '0° = hoyre (ost)   90° = opp (nord)   180° = venstre (vest)   270° = ned (sor)',
+      dirRight: 'Hoyre →',
+      dirUp: 'Opp ↑',
+      dirLeft: 'Venstre ←',
+      dirDown: 'Ned ↓',
+      wallLenLabel: 'Lengde (meter)',
+      objHint: 'X/Y er nedre venstre hjorne pa gjenstanden.',
+      widthLabel: 'Bredde (m)',
+      heightLabel: 'Hoyde (m)',
+      nameLabel: 'Navn',
+      colorLabel: 'Farge',
+      diameterLabel: 'Diameter (m)',
+      outletFixedHint: 'Fast storrelse: 0.04 x 0.07 m',
+      move: 'Flytt',
+      cancel: 'Avbryt',
+      exportTitle: 'Eksporter design',
+      exportCodeLabel: 'Kode (kopier og del med noen)',
+      copyCode: 'Kopier kode',
+      importTitle: 'Importer design',
+      importCodeLabel: 'Lim inn kode',
+      importPlaceholder: 'Lim inn koden her...',
+      generate: 'Generer',
+      themeDark: 'Mork',
+      themeLight: 'Lys',
+      roomPrefix: 'Rom',
+      noName: 'Uten navn',
+      delete: 'Slett',
+      copy: 'Kopier',
+      noSavedFiles: 'Ingen lagrede filer enna.',
+      savePrompt: 'Navn pa filen:',
+      copiedTo: 'Kopiert til: {name}',
+      copyFailed: 'Kunne ikke kopiere: {name}',
+      deleteSaveConfirm: "Slette lagret fil '{name}'?",
+      deleted: 'Slettet: {name}',
+      saved: 'Lagret: {name}',
+      opened: 'Apnet: {name}',
+      openFailed: 'Kunne ikke apne: {name}',
+      newProjectCreated: 'Ny fil opprettet',
+      clearAllConfirm: 'Slette alt?',
+      newFileConfirm: 'Opprette ny fil og tomme arbeidsomradet?',
+      codeCopied: 'Kode kopiert',
+      codeCopyManual: 'Kunne ikke kopiere automatisk - marker og kopier manuelt',
+      importErrPasteFirst: 'Lim inn en kode forst.',
+      importErrInvalidCode: 'Ugyldig kode. Sjekk at hele koden ble limt inn.',
+      importErrInvalidDesign: 'Koden inneholder ikke et gyldig design.',
+      imported: 'Design importert',
+      wallNew: 'Ny vegg',
+      wallEdit: 'Rediger vegg',
+      wallAdd: 'Legg til vegg',
+      wallDelete: 'Slett vegg',
+      wallSaveChanges: 'Lagre endringer',
+      doorNew: 'Ny dor',
+      doorEdit: 'Rediger dor',
+      doorAdd: 'Legg til dor',
+      doorDelete: 'Slett dor',
+      objectNew: 'Ny gjenstand',
+      objectEdit: 'Rediger gjenstand',
+      objectAdd: 'Legg til gjenstand',
+      objectDelete: 'Slett gjenstand',
+      radiatorNew: 'Ny radiator',
+      radiatorEdit: 'Rediger radiator',
+      radiatorAdd: 'Legg til radiator',
+      radiatorDelete: 'Slett radiator',
+      circleNew: 'Ny sirkel',
+      circleEdit: 'Rediger sirkel',
+      circleAdd: 'Legg til sirkel',
+      circleDelete: 'Slett sirkel',
+      outletNew: 'Nytt stromuttak',
+      outletEdit: 'Rediger stromuttak',
+      outletAdd: 'Legg til stromuttak',
+      outletDelete: 'Slett stromuttak',
+      sofaDefault: 'Sofa',
+      radiatorDefault: 'Radiator',
+      circleDefault: 'Sirkel',
+    },
+    en: {
+      appTitle: 'Apartment Designer',
+      file: 'File',
+      fileMenuTitle: 'File',
+      fileMenuButtonTitle: 'File menu',
+      newFile: 'New file',
+      save: 'Save',
+      saveAs: 'Save as',
+      exportCode: 'Export code',
+      importCode: 'Import code',
+      savedFiles: 'Saved files',
+      close: 'Close',
+      zoomLabel: 'Zoom:',
+      cameraLabel: 'Camera:',
+      helpMove: '<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>◄▲▼►</kbd> - move camera',
+      helpZoom: '<kbd>Q</kbd>/<kbd>PageDown</kbd> zoom out &nbsp; <kbd>E</kbd>/<kbd>PageUp</kbd> zoom in',
+      helpAdd: 'Click in the grid - add wall, object, radiator, circle or outlet',
+      helpEdit: 'Click an element - edit it',
+      snapToGrid: 'Snap to grid (0.1 m)',
+      clearAll: 'Clear all',
+      itemListTitle: 'Elements',
+      walls: 'Walls',
+      doors: 'Doors',
+      objects: 'Objects',
+      radiators: 'Radiators',
+      circles: 'Circles',
+      outlets: 'Outlets',
+      settings: 'Settings',
+      settingsTitle: 'Settings',
+      settingsThemeLabel: 'Theme',
+      settingsLanguageLabel: 'Language',
+      languageNo: 'Norwegian',
+      languageEn: 'English',
+      chooserTitle: 'Add',
+      chooseWall: 'Wall',
+      chooseDoor: 'Door',
+      chooseObject: 'Object',
+      chooseRadiator: 'Radiator',
+      chooseCircle: 'Circle',
+      chooseOutlet: 'Outlet',
+      undoTitle: 'Undo',
+      redoTitle: 'Redo',
+      togglePanelTitle: 'Show/hide panel',
+      wallDirLabel: 'Direction (degrees)',
+      wallDirHint: '0° = right (east)   90° = up (north)   180° = left (west)   270° = down (south)',
+      dirRight: 'Right →',
+      dirUp: 'Up ↑',
+      dirLeft: 'Left ←',
+      dirDown: 'Down ↓',
+      wallLenLabel: 'Length (meters)',
+      objHint: 'X/Y is the bottom-left corner of the object.',
+      widthLabel: 'Width (m)',
+      heightLabel: 'Height (m)',
+      nameLabel: 'Name',
+      colorLabel: 'Color',
+      diameterLabel: 'Diameter (m)',
+      outletFixedHint: 'Fixed size: 0.04 x 0.07 m',
+      move: 'Move',
+      cancel: 'Cancel',
+      exportTitle: 'Export design',
+      exportCodeLabel: 'Code (copy and share)',
+      copyCode: 'Copy code',
+      importTitle: 'Import design',
+      importCodeLabel: 'Paste code',
+      importPlaceholder: 'Paste the code here...',
+      generate: 'Generate',
+      themeDark: 'Dark',
+      themeLight: 'Light',
+      roomPrefix: 'Room',
+      noName: 'Unnamed',
+      delete: 'Delete',
+      copy: 'Copy',
+      noSavedFiles: 'No saved files yet.',
+      savePrompt: 'File name:',
+      copiedTo: 'Copied to: {name}',
+      copyFailed: 'Could not copy: {name}',
+      deleteSaveConfirm: "Delete saved file '{name}'?",
+      deleted: 'Deleted: {name}',
+      saved: 'Saved: {name}',
+      opened: 'Opened: {name}',
+      openFailed: 'Could not open: {name}',
+      newProjectCreated: 'New file created',
+      clearAllConfirm: 'Delete everything?',
+      newFileConfirm: 'Create new file and clear workspace?',
+      codeCopied: 'Code copied',
+      codeCopyManual: 'Could not copy automatically - select and copy manually',
+      importErrPasteFirst: 'Paste a code first.',
+      importErrInvalidCode: 'Invalid code. Check that the full code was pasted.',
+      importErrInvalidDesign: 'The code does not contain a valid design.',
+      imported: 'Design imported',
+      wallNew: 'New wall',
+      wallEdit: 'Edit wall',
+      wallAdd: 'Add wall',
+      wallDelete: 'Delete wall',
+      wallSaveChanges: 'Save changes',
+      doorNew: 'New door',
+      doorEdit: 'Edit door',
+      doorAdd: 'Add door',
+      doorDelete: 'Delete door',
+      objectNew: 'New object',
+      objectEdit: 'Edit object',
+      objectAdd: 'Add object',
+      objectDelete: 'Delete object',
+      radiatorNew: 'New radiator',
+      radiatorEdit: 'Edit radiator',
+      radiatorAdd: 'Add radiator',
+      radiatorDelete: 'Delete radiator',
+      circleNew: 'New circle',
+      circleEdit: 'Edit circle',
+      circleAdd: 'Add circle',
+      circleDelete: 'Delete circle',
+      outletNew: 'New outlet',
+      outletEdit: 'Edit outlet',
+      outletAdd: 'Add outlet',
+      outletDelete: 'Delete outlet',
+      sofaDefault: 'Sofa',
+      radiatorDefault: 'Radiator',
+      circleDefault: 'Circle',
+    },
+  };
+
+  function t(key, params = null) {
+    const table = I18N[currentLanguage] || I18N.no;
+    const fallback = I18N.no;
+    let text = table[key] ?? fallback[key] ?? key;
+    if (!params) return text;
+    Object.keys(params).forEach((paramKey) => {
+      text = text.replace(new RegExp(`\\{${paramKey}\\}`, 'g'), String(params[paramKey]));
+    });
+    return text;
+  }
 
   function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -110,7 +365,7 @@
     document.body.dataset.theme = themeMode;
     localStorage.setItem(THEME_STORAGE_KEY, themeMode);
     const themeBtn = document.getElementById('themeToggleBtn');
-    if (themeBtn) themeBtn.textContent = themeMode === 'light' ? 'Lys' : 'Mørk';
+    if (themeBtn) themeBtn.textContent = themeMode === 'light' ? t('themeLight') : t('themeDark');
     draw();
   }
 
@@ -876,7 +1131,7 @@
       roomAreaBadge.classList.add('hidden');
       return;
     }
-    roomAreaBadge.textContent = `Rom: ${hoveredRoomAreaM2.toFixed(2)} m2`;
+    roomAreaBadge.textContent = `${t('roomPrefix')}: ${hoveredRoomAreaM2.toFixed(2)} m2`;
     roomAreaBadge.classList.remove('hidden');
   }
 
@@ -904,11 +1159,179 @@
   const roomAreaBadge = document.getElementById('roomAreaBadge');
   const saveStatus = document.getElementById('saveStatus');
   const fileBtn = document.getElementById('fileBtn');
+  const settingsBtn = document.getElementById('settingsBtn');
+  const settingsMenu = document.getElementById('settingsMenu');
+  const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+  const languageSelect = document.getElementById('languageSelect');
   const fileMenu = document.getElementById('fileMenu');
   const saveList = document.getElementById('saveList');
+  const exportCodeForm = document.getElementById('exportCodeForm');
+  const exportCodeOutput = document.getElementById('exportCodeOutput');
+  const importCodeForm = document.getElementById('importCodeForm');
+  const importCodeInput = document.getElementById('importCodeInput');
+  const importCodeError = document.getElementById('importCodeError');
   const objColorSelect = document.getElementById('objColor');
   const circleColorSelect = document.getElementById('circleColor');
   const themeToggleBtn = document.getElementById('themeToggleBtn');
+
+  function refreshLocalizedUiText() {
+    document.documentElement.lang = currentLanguage;
+    document.title = t('appTitle');
+    document.getElementById('hudTitle').textContent = t('appTitle');
+    fileBtn.textContent = t('file');
+    fileBtn.title = t('fileMenuButtonTitle');
+    settingsBtn.title = t('settings');
+    settingsBtn.setAttribute('aria-label', t('settings'));
+    document.getElementById('undoBtn').title = t('undoTitle');
+    document.getElementById('redoBtn').title = t('redoTitle');
+    document.getElementById('hudCollapseBtn').title = t('togglePanelTitle');
+    document.getElementById('itemListCollapseBtn').title = t('togglePanelTitle');
+
+    document.getElementById('zoomLabel').textContent = t('zoomLabel');
+    document.getElementById('cameraLabel').textContent = t('cameraLabel');
+    document.getElementById('helpMoveLine').innerHTML = t('helpMove');
+    document.getElementById('helpZoomLine').innerHTML = t('helpZoom');
+    document.getElementById('helpAddLine').textContent = t('helpAdd');
+    document.getElementById('helpEditLine').textContent = t('helpEdit');
+    document.getElementById('snapLabelText').textContent = t('snapToGrid');
+    document.getElementById('clearBtn').textContent = t('clearAll');
+
+    document.getElementById('itemListTitle').textContent = t('itemListTitle');
+    document.getElementById('wallHeading').textContent = t('walls');
+    document.getElementById('doorHeading').textContent = t('doors');
+    document.getElementById('objectHeading').textContent = t('objects');
+    document.getElementById('radiatorHeading').textContent = t('radiators');
+    document.getElementById('circleHeading').textContent = t('circles');
+    document.getElementById('outletHeading').textContent = t('outlets');
+
+    document.getElementById('settingsTitle').textContent = t('settingsTitle');
+    document.getElementById('settingsThemeLabel').textContent = t('settingsThemeLabel');
+    document.getElementById('settingsLanguageLabel').textContent = t('settingsLanguageLabel');
+    languageSelect.querySelector('option[value="no"]').textContent = t('languageNo');
+    languageSelect.querySelector('option[value="en"]').textContent = t('languageEn');
+    closeSettingsBtn.textContent = t('close');
+
+    document.getElementById('chooserTitle').textContent = t('chooserTitle');
+    document.getElementById('chooseWallBtn').textContent = t('chooseWall');
+    document.getElementById('chooseDoorBtn').textContent = t('chooseDoor');
+    document.getElementById('chooseObjectBtn').textContent = t('chooseObject');
+    document.getElementById('chooseRadiatorBtn').textContent = t('chooseRadiator');
+    document.getElementById('chooseCircleBtn').textContent = t('chooseCircle');
+    document.getElementById('chooseOutletBtn').textContent = t('chooseOutlet');
+    document.getElementById('cancelChooserBtn').textContent = t('cancel');
+
+    document.getElementById('fileMenuTitle').textContent = t('fileMenuTitle');
+    document.getElementById('newFileBtn').textContent = t('newFile');
+    document.getElementById('saveFileBtn').textContent = t('save');
+    document.getElementById('saveAsBtn').textContent = t('saveAs');
+    document.getElementById('exportCodeBtn').textContent = t('exportCode');
+    document.getElementById('importCodeBtn').textContent = t('importCode');
+    document.getElementById('savedFilesTitle').textContent = t('savedFiles');
+    document.getElementById('closeFileMenuBtn').textContent = t('close');
+
+    document.getElementById('exportTitle').textContent = t('exportTitle');
+    document.getElementById('exportCodeLabel').textContent = t('exportCodeLabel');
+    document.getElementById('copyExportCodeBtn').textContent = t('copyCode');
+    document.getElementById('closeExportCodeBtn').textContent = t('close');
+
+    document.getElementById('importTitle').textContent = t('importTitle');
+    document.getElementById('importCodeLabel').textContent = t('importCodeLabel');
+    importCodeInput.placeholder = t('importPlaceholder');
+    document.getElementById('generateImportBtn').textContent = t('generate');
+    document.getElementById('cancelImportCodeBtn').textContent = t('cancel');
+
+    document.getElementById('wallLabelX').textContent = 'X (m)';
+    document.getElementById('wallLabelY').textContent = 'Y (m)';
+    document.getElementById('wallDirLabel').textContent = t('wallDirLabel');
+    document.getElementById('wallDirHint').innerHTML = t('wallDirHint').replace(/   /g, ' &nbsp; ');
+    document.getElementById('dirBtnRight').textContent = t('dirRight');
+    document.getElementById('dirBtnUp').textContent = t('dirUp');
+    document.getElementById('dirBtnLeft').textContent = t('dirLeft');
+    document.getElementById('dirBtnDown').textContent = t('dirDown');
+    document.getElementById('wallLenLabel').textContent = t('wallLenLabel');
+    document.getElementById('cancelWallBtn').textContent = t('cancel');
+    document.getElementById('moveWallBtn').textContent = t('move');
+
+    document.getElementById('objLabelX').textContent = 'X (m)';
+    document.getElementById('objLabelY').textContent = 'Y (m)';
+    document.getElementById('objHint').textContent = t('objHint');
+    document.getElementById('objWidthLabel').textContent = t('widthLabel');
+    document.getElementById('objHeightLabel').textContent = t('heightLabel');
+    document.getElementById('objNameLabel').textContent = t('nameLabel');
+    document.getElementById('objColorLabel').textContent = t('colorLabel');
+    document.getElementById('cancelObjectBtn').textContent = t('cancel');
+    document.getElementById('moveObjectBtn').textContent = t('move');
+
+    document.getElementById('circleLabelX').textContent = 'X (m)';
+    document.getElementById('circleLabelY').textContent = 'Y (m)';
+    document.getElementById('circleDiameterLabel').textContent = t('diameterLabel');
+    document.getElementById('circleNameLabel').textContent = t('nameLabel');
+    document.getElementById('circleColorLabel').textContent = t('colorLabel');
+    document.getElementById('cancelCircleBtn').textContent = t('cancel');
+    document.getElementById('moveCircleBtn').textContent = t('move');
+
+    document.getElementById('outletLabelX').textContent = 'X (m)';
+    document.getElementById('outletLabelY').textContent = 'Y (m)';
+    document.getElementById('outletFixedHint').textContent = t('outletFixedHint');
+    document.getElementById('cancelOutletBtn').textContent = t('cancel');
+    document.getElementById('moveOutletBtn').textContent = t('move');
+
+    refreshOpenFormLanguage();
+
+    applyTheme(themeMode);
+    refreshSaveList();
+    renderLists();
+    updateRoomAreaBadge();
+  }
+
+  function refreshOpenFormLanguage() {
+    if (!wallForm.classList.contains('hidden')) {
+      if (editingItemId) {
+        const item = items.find((it) => it.id === editingItemId);
+        const isDoor = item && item.type === 'door';
+        document.getElementById('wallFormTitle').textContent = isDoor ? t('doorEdit') : t('wallEdit');
+        document.getElementById('addWallBtn').textContent = t('wallSaveChanges');
+        document.getElementById('deleteWallBtn').textContent = isDoor ? t('doorDelete') : t('wallDelete');
+      } else {
+        const isDoor = currentLinearType === 'door';
+        document.getElementById('wallFormTitle').textContent = isDoor ? t('doorNew') : t('wallNew');
+        document.getElementById('addWallBtn').textContent = isDoor ? t('doorAdd') : t('wallAdd');
+      }
+    }
+
+    if (!objectForm.classList.contains('hidden')) {
+      if (editingItemId) {
+        const item = items.find((it) => it.id === editingItemId);
+        const isRadiator = item && item.type === 'radiator';
+        document.getElementById('objectFormTitle').textContent = isRadiator ? t('radiatorEdit') : t('objectEdit');
+        document.getElementById('addObjectBtn').textContent = t('wallSaveChanges');
+        document.getElementById('deleteObjectBtn').textContent = isRadiator ? t('radiatorDelete') : t('objectDelete');
+      } else {
+        const isRadiator = pendingObjectType === 'radiator';
+        document.getElementById('objectFormTitle').textContent = isRadiator ? t('radiatorNew') : t('objectNew');
+        document.getElementById('addObjectBtn').textContent = isRadiator ? t('radiatorAdd') : t('objectAdd');
+      }
+    }
+
+    if (!circleForm.classList.contains('hidden')) {
+      document.getElementById('circleFormTitle').textContent = editingItemId ? t('circleEdit') : t('circleNew');
+      document.getElementById('addCircleBtn').textContent = editingItemId ? t('wallSaveChanges') : t('circleAdd');
+      document.getElementById('deleteCircleBtn').textContent = t('circleDelete');
+    }
+
+    if (!outletForm.classList.contains('hidden')) {
+      document.getElementById('outletFormTitle').textContent = editingItemId ? t('outletEdit') : t('outletNew');
+      document.getElementById('addOutletBtn').textContent = editingItemId ? t('wallSaveChanges') : t('outletAdd');
+      document.getElementById('deleteOutletBtn').textContent = t('outletDelete');
+    }
+  }
+
+  function applyLanguage(nextLanguage) {
+    currentLanguage = nextLanguage === 'en' ? 'en' : 'no';
+    localStorage.setItem(LANGUAGE_STORAGE_KEY, currentLanguage);
+    if (languageSelect.value !== currentLanguage) languageSelect.value = currentLanguage;
+    refreshLocalizedUiText();
+  }
 
   function populateColorSelect(palette) {
     palette.innerHTML = '';
@@ -928,6 +1351,7 @@
   }
   populateColorSelect(objColorSelect);
   populateColorSelect(circleColorSelect);
+  languageSelect.value = currentLanguage;
   applyTheme(themeMode);
   refreshHistoryButtons();
 
@@ -970,6 +1394,26 @@
     refreshHistoryButtons();
   }
 
+  function encodeDesignState(state) {
+    const json = JSON.stringify(state);
+    const bytes = new TextEncoder().encode(json);
+    let binary = '';
+    bytes.forEach((byte) => {
+      binary += String.fromCharCode(byte);
+    });
+    return btoa(binary);
+  }
+
+  function decodeDesignState(code) {
+    const binary = atob(code.replace(/\s+/g, ''));
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    const json = new TextDecoder().decode(bytes);
+    return JSON.parse(json);
+  }
+
   function storageKeyFor(name) {
     return `${SAVE_STORAGE_PREFIX}${name}`;
   }
@@ -991,7 +1435,7 @@
     if (!names.length) {
       const empty = document.createElement('div');
       empty.className = 'dirHint';
-      empty.textContent = 'Ingen lagrede filer ennå.';
+      empty.textContent = t('noSavedFiles');
       saveList.appendChild(empty);
       return;
     }
@@ -1004,7 +1448,7 @@
       button.addEventListener('click', () => loadProject(name));
       const copy = document.createElement('button');
       copy.type = 'button';
-      copy.textContent = 'Kopier';
+      copy.textContent = t('copy');
       copy.className = 'saveCopyBtn';
       copy.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1012,7 +1456,7 @@
       });
       const del = document.createElement('button');
       del.type = 'button';
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.className = 'saveDeleteBtn';
       del.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1036,14 +1480,14 @@
       localStorage.setItem(storageKeyFor(newName), JSON.stringify(copiedState));
       refreshSaveList();
       loadProject(newName);
-      showSaveStatus(`Kopiert til: ${newName}`);
+      showSaveStatus(t('copiedTo', { name: newName }));
     } catch (error) {
-      showSaveStatus(`Kunne ikke kopiere: ${name}`);
+      showSaveStatus(t('copyFailed', { name }));
     }
   }
 
   function deleteSavedProject(name) {
-    if (!confirm(`Slette lagret fil '${name}'?`)) return;
+    if (!confirm(t('deleteSaveConfirm', { name }))) return;
     localStorage.removeItem(storageKeyFor(name));
     if (currentSaveName === name) {
       currentSaveName = '';
@@ -1051,7 +1495,7 @@
       localStorage.removeItem(LAST_SAVE_KEY);
     }
     refreshSaveList();
-    showSaveStatus(`Slettet: ${name}`);
+    showSaveStatus(t('deleted', { name }));
   }
 
   function saveProject(name) {
@@ -1063,12 +1507,12 @@
     localStorage.setItem(LAST_PROJECT_KEY, resolvedName);
     currentSaveName = resolvedName;
     refreshSaveList();
-    showSaveStatus(`Lagret: ${resolvedName}`);
+    showSaveStatus(t('saved', { name: resolvedName }));
     return true;
   }
 
-  function promptForSaveName(defaultValue = currentSaveName || 'Ny fil') {
-    const name = prompt('Navn på filen:', defaultValue);
+  function promptForSaveName(defaultValue = currentSaveName || t('newFile')) {
+    const name = prompt(t('savePrompt'), defaultValue);
     return name ? name.trim() : '';
   }
 
@@ -1083,9 +1527,9 @@
       resetHistory();
       localStorage.setItem(LAST_PROJECT_KEY, name);
       hideAllPopups();
-      showSaveStatus(`Åpnet: ${name}`);
+      showSaveStatus(t('opened', { name }));
     } catch (error) {
-      showSaveStatus(`Kunne ikke åpne: ${name}`);
+      showSaveStatus(t('openFailed', { name }));
     }
   }
 
@@ -1106,7 +1550,7 @@
     updateHud();
     hideAllPopups();
     localStorage.removeItem(LAST_PROJECT_KEY);
-    showSaveStatus('Ny fil opprettet');
+    showSaveStatus(t('newProjectCreated'));
   }
 
   function initializeProjectMenu() {
@@ -1197,7 +1641,7 @@
       const label = document.createElement('span');
       label.textContent = `#${i + 1} — ${len.toFixed(2)} m`;
       const del = document.createElement('button');
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         removeItem(wall.id);
@@ -1219,7 +1663,7 @@
       const label = document.createElement('span');
       label.textContent = `#${i + 1} — ${len.toFixed(2)} m`;
       const del = document.createElement('button');
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         removeItem(door.id);
@@ -1236,9 +1680,9 @@
       const div = document.createElement('div');
       div.className = 'objectItem';
       const label = document.createElement('span');
-      label.textContent = `${obj.name || 'Uten navn'} — ${obj.width.toFixed(2)}x${obj.height.toFixed(2)} m`;
+      label.textContent = `${obj.name || t('noName')} — ${obj.width.toFixed(2)}x${obj.height.toFixed(2)} m`;
       const del = document.createElement('button');
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         removeItem(obj.id);
@@ -1255,9 +1699,9 @@
       const div = document.createElement('div');
       div.className = 'radiatorItem';
       const label = document.createElement('span');
-      label.textContent = `${rad.name || 'Uten navn'} — ${rad.width.toFixed(2)}x${rad.height.toFixed(2)} m`;
+      label.textContent = `${rad.name || t('noName')} — ${rad.width.toFixed(2)}x${rad.height.toFixed(2)} m`;
       const del = document.createElement('button');
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         removeItem(rad.id);
@@ -1276,7 +1720,7 @@
       const label = document.createElement('span');
       label.textContent = `#${i + 1} — Ø ${circle.diameter.toFixed(2)} m`;
       const del = document.createElement('button');
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         removeItem(circle.id);
@@ -1295,7 +1739,7 @@
       const label = document.createElement('span');
       label.textContent = `#${i + 1} — (${outlet.x.toFixed(2)}, ${outlet.y.toFixed(2)}) m`;
       const del = document.createElement('button');
-      del.textContent = 'Slett';
+      del.textContent = t('delete');
       del.addEventListener('click', (e) => {
         e.stopPropagation();
         removeItem(outlet.id);
@@ -1320,7 +1764,7 @@
   const objectForm = document.getElementById('objectForm');
   const circleForm = document.getElementById('circleForm');
   const outletForm = document.getElementById('outletForm');
-  const allPopups = [typeChooser, fileMenu, wallForm, objectForm, circleForm, outletForm];
+  const allPopups = [typeChooser, fileMenu, settingsMenu, exportCodeForm, importCodeForm, wallForm, objectForm, circleForm, outletForm];
 
   function positionPopup(popup, clientX, clientY) {
     popup.classList.remove('hidden');
@@ -1439,18 +1883,19 @@
       document.getElementById('wallY').value = item.y1.toFixed(2);
       document.getElementById('dirInput').value = Math.round(angle);
       document.getElementById('lenInput').value = length.toFixed(2);
-      document.getElementById('wallFormTitle').textContent = item.type === 'door' ? 'Rediger dør' : 'Rediger vegg';
-      document.getElementById('addWallBtn').textContent = 'Lagre endringer';
+      document.getElementById('wallFormTitle').textContent = item.type === 'door' ? t('doorEdit') : t('wallEdit');
+      document.getElementById('addWallBtn').textContent = t('wallSaveChanges');
       document.getElementById('moveWallBtn').classList.remove('hidden');
-      document.getElementById('deleteWallBtn').textContent = item.type === 'door' ? 'Slett dør' : 'Slett vegg';
+      document.getElementById('deleteWallBtn').textContent = item.type === 'door' ? t('doorDelete') : t('wallDelete');
       document.getElementById('deleteWallBtn').classList.remove('hidden');
       positionPopup(wallForm, clientX, clientY);
     } else if (item.type === 'outlet') {
       document.getElementById('outletX').value = item.x.toFixed(2);
       document.getElementById('outletY').value = item.y.toFixed(2);
-      document.getElementById('outletFormTitle').textContent = 'Rediger strømuttak';
-      document.getElementById('addOutletBtn').textContent = 'Lagre endringer';
+      document.getElementById('outletFormTitle').textContent = t('outletEdit');
+      document.getElementById('addOutletBtn').textContent = t('wallSaveChanges');
       document.getElementById('moveOutletBtn').classList.remove('hidden');
+      document.getElementById('deleteOutletBtn').textContent = t('outletDelete');
       document.getElementById('deleteOutletBtn').classList.remove('hidden');
       positionPopup(outletForm, clientX, clientY);
     } else if (item.type === 'circle') {
@@ -1460,9 +1905,10 @@
       document.getElementById('circleDiameter').value = item.diameter.toFixed(2);
       document.getElementById('circleName').value = item.name || '';
       setPaletteValue(circleColorSelect, item.color || COLOR_OPTIONS[0].value);
-      document.getElementById('circleFormTitle').textContent = 'Rediger sirkel';
-      document.getElementById('addCircleBtn').textContent = 'Lagre endringer';
+      document.getElementById('circleFormTitle').textContent = t('circleEdit');
+      document.getElementById('addCircleBtn').textContent = t('wallSaveChanges');
       document.getElementById('moveCircleBtn').classList.remove('hidden');
+      document.getElementById('deleteCircleBtn').textContent = t('circleDelete');
       document.getElementById('deleteCircleBtn').classList.remove('hidden');
       positionPopup(circleForm, clientX, clientY);
     } else {
@@ -1474,10 +1920,10 @@
       document.getElementById('objHeight').value = item.height.toFixed(2);
       document.getElementById('objName').value = item.name || '';
       setPaletteValue(objColorSelect, item.color || COLOR_OPTIONS[0].value);
-      document.getElementById('objectFormTitle').textContent = item.type === 'radiator' ? 'Rediger radiator' : 'Rediger gjenstand';
-      document.getElementById('addObjectBtn').textContent = 'Lagre endringer';
+      document.getElementById('objectFormTitle').textContent = item.type === 'radiator' ? t('radiatorEdit') : t('objectEdit');
+      document.getElementById('addObjectBtn').textContent = t('wallSaveChanges');
       document.getElementById('moveObjectBtn').classList.remove('hidden');
-      document.getElementById('deleteObjectBtn').textContent = item.type === 'radiator' ? 'Slett radiator' : 'Slett gjenstand';
+      document.getElementById('deleteObjectBtn').textContent = item.type === 'radiator' ? t('radiatorDelete') : t('objectDelete');
       document.getElementById('deleteObjectBtn').classList.remove('hidden');
       positionPopup(objectForm, clientX, clientY);
     }
@@ -1538,8 +1984,8 @@
     document.getElementById('wallY').value = pendingPoint.y.toFixed(2);
     document.getElementById('dirInput').value = 0;
     document.getElementById('lenInput').value = 1;
-    document.getElementById('wallFormTitle').textContent = 'Ny vegg';
-    document.getElementById('addWallBtn').textContent = 'Legg til vegg';
+    document.getElementById('wallFormTitle').textContent = t('wallNew');
+    document.getElementById('addWallBtn').textContent = t('wallAdd');
     document.getElementById('moveWallBtn').classList.add('hidden');
     document.getElementById('deleteWallBtn').classList.add('hidden');
     positionPopup(wallForm, lastClickClient.x, lastClickClient.y);
@@ -1554,8 +2000,8 @@
     document.getElementById('wallY').value = pendingPoint.y.toFixed(2);
     document.getElementById('dirInput').value = 0;
     document.getElementById('lenInput').value = 0.9;
-    document.getElementById('wallFormTitle').textContent = 'Ny dør';
-    document.getElementById('addWallBtn').textContent = 'Legg til dør';
+    document.getElementById('wallFormTitle').textContent = t('doorNew');
+    document.getElementById('addWallBtn').textContent = t('doorAdd');
     document.getElementById('moveWallBtn').classList.add('hidden');
     document.getElementById('deleteWallBtn').classList.add('hidden');
     positionPopup(wallForm, lastClickClient.x, lastClickClient.y);
@@ -1571,10 +2017,10 @@
     document.getElementById('objWidth').value = 1;
     document.getElementById('objHeight').value = 1;
     const nameInput = document.getElementById('objName');
-    nameInput.value = 'Sofa';
+    nameInput.value = t('sofaDefault');
     setPaletteValue(objColorSelect, COLOR_OPTIONS[0].value);
-    document.getElementById('objectFormTitle').textContent = 'Ny gjenstand';
-    document.getElementById('addObjectBtn').textContent = 'Legg til gjenstand';
+    document.getElementById('objectFormTitle').textContent = t('objectNew');
+    document.getElementById('addObjectBtn').textContent = t('objectAdd');
     document.getElementById('moveObjectBtn').classList.add('hidden');
     document.getElementById('deleteObjectBtn').classList.add('hidden');
     positionPopup(objectForm, lastClickClient.x, lastClickClient.y);
@@ -1591,10 +2037,10 @@
     document.getElementById('objWidth').value = 1;
     document.getElementById('objHeight').value = 0.15;
     const nameInput = document.getElementById('objName');
-    nameInput.value = 'Radiator';
+    nameInput.value = t('radiatorDefault');
     setPaletteValue(objColorSelect, COLOR_OPTIONS[1].value);
-    document.getElementById('objectFormTitle').textContent = 'Ny radiator';
-    document.getElementById('addObjectBtn').textContent = 'Legg til radiator';
+    document.getElementById('objectFormTitle').textContent = t('radiatorNew');
+    document.getElementById('addObjectBtn').textContent = t('radiatorAdd');
     document.getElementById('moveObjectBtn').classList.add('hidden');
     document.getElementById('deleteObjectBtn').classList.add('hidden');
     positionPopup(objectForm, lastClickClient.x, lastClickClient.y);
@@ -1610,10 +2056,10 @@
     document.getElementById('circleY').value = pendingPoint.y.toFixed(2);
     document.getElementById('circleDiameter').value = 1;
     const nameInput = document.getElementById('circleName');
-    nameInput.value = 'Sirkel';
+    nameInput.value = t('circleDefault');
     setPaletteValue(circleColorSelect, COLOR_OPTIONS[7].value);
-    document.getElementById('circleFormTitle').textContent = 'Ny sirkel';
-    document.getElementById('addCircleBtn').textContent = 'Legg til sirkel';
+    document.getElementById('circleFormTitle').textContent = t('circleNew');
+    document.getElementById('addCircleBtn').textContent = t('circleAdd');
     document.getElementById('moveCircleBtn').classList.add('hidden');
     document.getElementById('deleteCircleBtn').classList.add('hidden');
     positionPopup(circleForm, lastClickClient.x, lastClickClient.y);
@@ -1626,8 +2072,8 @@
     hideAllPopups();
     document.getElementById('outletX').value = pendingPoint.x.toFixed(2);
     document.getElementById('outletY').value = pendingPoint.y.toFixed(2);
-    document.getElementById('outletFormTitle').textContent = 'Nytt strømuttak';
-    document.getElementById('addOutletBtn').textContent = 'Legg til strømuttak';
+    document.getElementById('outletFormTitle').textContent = t('outletNew');
+    document.getElementById('addOutletBtn').textContent = t('outletAdd');
     document.getElementById('moveOutletBtn').classList.add('hidden');
     document.getElementById('deleteOutletBtn').classList.add('hidden');
     positionPopup(outletForm, lastClickClient.x, lastClickClient.y);
@@ -1777,6 +2223,7 @@
         else if (popup === objectForm) document.getElementById('addObjectBtn').click();
         else if (popup === circleForm) document.getElementById('addCircleBtn').click();
         else if (popup === outletForm) document.getElementById('addOutletBtn').click();
+        else if (popup === importCodeForm) document.getElementById('generateImportBtn').click();
       } else if (e.key === 'Escape') {
         closeEverything();
       }
@@ -1794,7 +2241,7 @@
   document.getElementById('undoBtn').addEventListener('click', undoHistory);
   document.getElementById('redoBtn').addEventListener('click', redoHistory);
   document.getElementById('clearBtn').addEventListener('click', () => {
-    if (items.length && !confirm('Slette alt?')) return;
+    if (items.length && !confirm(t('clearAllConfirm'))) return;
     recordHistorySnapshot();
     items = [];
     renderLists();
@@ -1825,11 +2272,27 @@
     positionPopup(fileMenu, rect.left, rect.bottom + 8);
   }
 
+  function openSettingsMenu() {
+    hideAllPopups();
+    languageSelect.value = currentLanguage;
+    const rect = settingsBtn.getBoundingClientRect();
+    positionPopup(settingsMenu, rect.left, rect.top - 8);
+  }
+
   fileBtn.addEventListener('click', (e) => {
     e.stopPropagation();
     if (fileMenu.classList.contains('hidden')) openFileMenu();
     else hideAllPopups();
   });
+
+  settingsBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (settingsMenu.classList.contains('hidden')) openSettingsMenu();
+    else hideAllPopups();
+  });
+
+  closeSettingsBtn.addEventListener('click', hideAllPopups);
+  languageSelect.addEventListener('change', () => applyLanguage(languageSelect.value));
 
   document.getElementById('closeFileMenuBtn').addEventListener('click', hideAllPopups);
   document.getElementById('saveFileBtn').addEventListener('click', () => {
@@ -1847,14 +2310,86 @@
     saveProject(name);
   });
   document.getElementById('newFileBtn').addEventListener('click', () => {
-    if (items.length && !confirm('Opprette ny fil og tømme arbeidsområdet?')) return;
+    if (items.length && !confirm(t('newFileConfirm'))) return;
     newProject();
+  });
+
+  function openExportCodeForm() {
+    hideAllPopups();
+    const code = encodeDesignState(buildProjectState());
+    exportCodeOutput.value = code;
+    const rect = fileBtn.getBoundingClientRect();
+    positionPopup(exportCodeForm, rect.left, rect.bottom + 8);
+    exportCodeOutput.focus();
+    exportCodeOutput.select();
+  }
+
+  function openImportCodeForm() {
+    hideAllPopups();
+    importCodeInput.value = '';
+    importCodeError.textContent = '';
+    const rect = fileBtn.getBoundingClientRect();
+    positionPopup(importCodeForm, rect.left, rect.bottom + 8);
+    importCodeInput.focus();
+  }
+
+  document.getElementById('exportCodeBtn').addEventListener('click', openExportCodeForm);
+  document.getElementById('importCodeBtn').addEventListener('click', openImportCodeForm);
+  document.getElementById('closeExportCodeBtn').addEventListener('click', closeEverything);
+  document.getElementById('cancelImportCodeBtn').addEventListener('click', closeEverything);
+
+  document.getElementById('copyExportCodeBtn').addEventListener('click', async () => {
+    exportCodeOutput.focus();
+    exportCodeOutput.select();
+    let copied = false;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        await navigator.clipboard.writeText(exportCodeOutput.value);
+        copied = true;
+      } catch (error) {
+        copied = false;
+      }
+    }
+    if (!copied) {
+      try {
+        copied = document.execCommand('copy');
+      } catch (error) {
+        copied = false;
+      }
+    }
+    showSaveStatus(copied ? t('codeCopied') : t('codeCopyManual'));
+  });
+
+  document.getElementById('generateImportBtn').addEventListener('click', () => {
+    const code = importCodeInput.value.trim();
+    if (!code) {
+      importCodeError.textContent = t('importErrPasteFirst');
+      return;
+    }
+    let state;
+    try {
+      state = decodeDesignState(code);
+    } catch (error) {
+      importCodeError.textContent = t('importErrInvalidCode');
+      return;
+    }
+    if (!state || !Array.isArray(state.items)) {
+      importCodeError.textContent = t('importErrInvalidDesign');
+      return;
+    }
+    currentSaveName = '';
+    localStorage.removeItem(LAST_PROJECT_KEY);
+    closeEverything();
+    applyProjectState(state);
+    resetHistory();
+    showSaveStatus(t('imported'));
   });
 
   window.setInterval(() => {
     if (currentSaveName) saveProject(currentSaveName);
   }, 180000);
 
+  applyLanguage(currentLanguage);
   initializeProjectMenu();
 
   // ---- Start ----

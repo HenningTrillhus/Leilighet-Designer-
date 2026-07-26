@@ -316,6 +316,31 @@ body[data-theme="light"] .roomAreaBadge {
   width: 100%;
 }
 
+.popup.wide {
+  width: 340px;
+}
+
+.popup textarea.codeArea {
+  width: 100%;
+  background: var(--input-bg);
+  border: 1px solid var(--input-border);
+  color: var(--text);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-size: 11px;
+  font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  line-height: 1.4;
+  resize: vertical;
+  word-break: break-all;
+}
+
+.importError {
+  min-height: 16px;
+  margin-top: 6px;
+  font-size: 11.5px;
+  color: #e6473c;
+}
+
 .fileMenuButtons {
   flex-wrap: wrap;
 }
@@ -485,6 +510,27 @@ body[data-theme="light"] .roomAreaBadge {
   min-width: 58px;
   padding: 4px 8px;
   font-size: 11px;
+}
+
+.settingsBtn {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  font-size: 22px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 25;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+.settingsMenu {
+  width: 250px;
+  z-index: 26;
 }
 
 .colorPalette {
